@@ -4,23 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MR10 — Painel de Acompanhamento e Metas</title>
+  <!-- SheetJS via CDN para leitura real de vp.xlsx e vr.xlsx no navegador -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
-    /* =====================================================================
-       VARIÁVEIS E BASE (MODO COMPACTO PARA RECORTE / WHATSAPP)
-       ===================================================================== */
     :root {
-      --navy: #0f172a;
-      --blue: #1e40af;
-      --blue-soft: #eff6ff;
-      --blue-border: #bfdbfe;
-      --slate: #475569;
-      --muted: #64748b;
+      --navy: #162436;
+      --blue: #1b4f8c;
+      --blue-soft: #eaf2fc;
+      --teal: #0d6e6e;
+      --teal-soft: #e6f4f4;
       --bg: #eef2f6;
       --card: #ffffff;
-      --border: #e2e8f0;
-      --zebra: #f8fafc;
+      --border: #dce3ec;
+      --border-soft: #edf1f6;
+      --text: #1b2735;
+      --muted: #607083;
 
-      /* Cores Semânticas */
       --green: #15803d;
       --green-soft: #dcfce7;
       --amber: #b45309;
@@ -37,31 +36,31 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: var(--bg);
-      color: var(--navy);
-      line-height: 1.3;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.38;
       min-height: 100vh;
-      padding: 12px 12px 28px;
+      padding: 12px 12px 40px;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* =====================================================================
-       BARRA DE CONTROLES (FORA DA ÁREA DE PRINT)
-       ===================================================================== */
-    .controls-wrap {
+    /* =================================================================
+       BARRA DE CONTROLES COMPACTA (FORA DA ÁREA DE RECORTE / .no-print)
+       ================================================================= */
+    .control-bar {
       max-width: 780px;
       margin: 0 auto 12px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      border-radius: 10px;
+      padding: 9px 12px;
+      box-shadow: 0 2px 8px rgba(22, 36, 54, 0.05);
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .controls-top {
+    .ctrl-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -69,60 +68,113 @@
       gap: 8px;
     }
 
-    .controls-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1 1 auto;
-      min-width: 200px;
+    .ctrl-row.divider {
+      padding-top: 8px;
+      border-top: 1px solid var(--border-soft);
     }
 
-    .brand-mini {
-      background: var(--navy);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 6px;
-      letter-spacing: 0.03em;
-      flex-shrink: 0;
-    }
-
-    .store-select {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #f8fafc;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--navy);
-      cursor: pointer;
-      outline: none;
-      flex: 1 1 auto;
-      max-width: 260px;
-    }
-
-    .store-select:focus {
-      border-color: var(--blue);
-      background: #fff;
-    }
-
-    .controls-actions {
+    .ctrl-left,
+    .ctrl-right {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
     }
 
-    .btn {
+    .store-select {
+      appearance: auto;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 6px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .store-select:focus {
+      border-color: var(--blue);
+    }
+
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .chip-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .chip-btn.mr-chip.active {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    /* Segmented View Toggle */
+    .seg-group {
+      display: inline-flex;
+      background: #e9eef4;
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
       appearance: none;
       border: none;
-      border-radius: 8px;
-      padding: 6px 11px;
+      background: transparent;
+      color: var(--muted);
       font-family: inherit;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(22, 36, 54, 0.12);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -131,96 +183,132 @@
       white-space: nowrap;
     }
 
+    .btn:hover {
+      background: #eef2f6;
+      border-color: #c5d0de;
+    }
+
     .btn-primary {
       background: var(--blue);
-      color: #fff;
+      color: #ffffff;
+      border-color: var(--blue);
     }
 
     .btn-primary:hover {
-      background: #1e3a8a;
+      background: #154073;
     }
 
-    .btn-primary.copied {
+    .btn-primary.ok {
       background: var(--green);
+      border-color: var(--green);
     }
 
-    .btn-ghost {
-      background: #f1f5f9;
-      color: var(--navy);
-      border: 1px solid #cbd5e1;
+    .btn-print {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
     }
 
-    .btn-ghost:hover {
-      background: #e2e8f0;
+    .btn-print:hover {
+      background: #233852;
     }
 
-    /* Chips rápidos */
-    .store-chips {
-      display: flex;
-      flex-wrap: wrap;
+    .btn-danger {
+      color: var(--red);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    .btn-danger:hover {
+      background: var(--red-soft);
+    }
+
+    /* File Upload Compact Labels */
+    .file-label {
+      display: inline-flex;
+      align-items: center;
       gap: 5px;
-      padding-top: 7px;
-      border-top: 1px solid #edf2f7;
-    }
-
-    .store-chip {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      color: var(--slate);
-      padding: 4px 9px;
-      border-radius: 7px;
-      font-family: inherit;
+      border: 1px dashed #9fb3ca;
+      background: #f8fbff;
+      color: var(--blue);
       font-size: 0.72rem;
       font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 6px;
       cursor: pointer;
       transition: all 0.14s ease;
     }
 
-    .store-chip:hover {
+    .file-label:hover {
       border-color: var(--blue);
-      color: var(--blue);
       background: var(--blue-soft);
     }
 
-    .store-chip.active {
-      background: var(--navy);
-      color: #fff;
-      border-color: var(--navy);
+    .file-label.loaded {
+      border-style: solid;
+      border-color: #86efac;
+      background: var(--green-soft);
+      color: var(--green);
     }
 
-    .store-chip.mr-chip.active {
-      background: var(--blue);
+    .file-label input[type="file"] {
+      display: none;
+    }
+
+    .count-badge {
+      background: rgba(21, 128, 61, 0.14);
+      color: var(--green);
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+    }
+
+    .du-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .du-input {
+      width: 44px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 5px;
+      outline: none;
+    }
+
+    .du-input:focus {
       border-color: var(--blue);
+      background: #fff;
     }
 
-    /* Botão flutuante para sair do Modo Print */
+    /* Botão flutuante discreto para sair do Modo Print */
     .exit-print-btn {
       display: none;
       position: fixed;
       top: 10px;
-      right: 12px;
-      z-index: 1000;
-      background: var(--navy);
+      right: 10px;
+      z-index: 999;
+      background: rgba(22, 36, 54, 0.85);
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 7px 13px;
+      padding: 6px 12px;
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
-    }
-
-    body.print-mode .controls-wrap {
-      display: none;
-    }
-
-    body.print-mode .exit-print-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
     }
 
     body.print-mode {
@@ -228,22 +316,34 @@
       padding: 10px;
     }
 
-    /* =====================================================================
-       ÁREA DE RECORTE (CARD COMPACTO PARA WHATSAPP)
-       ===================================================================== */
+    body.print-mode .no-print {
+      display: none !important;
+    }
+
+    body.print-mode .exit-print-btn {
+      display: inline-flex;
+    }
+
+    body.print-mode .capture-card {
+      box-shadow: none;
+      border: 1px solid #d7dfe8;
+    }
+
+    /* =================================================================
+       ÁREA DE RECORTE COMPACTA (max-width: 780px | Pronta p/ WhatsApp)
+       ================================================================= */
     .capture-card {
       max-width: 780px;
       margin: 0 auto;
-      background: var(--card);
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      border-radius: 10px;
       overflow: hidden;
+      box-shadow: 0 4px 16px rgba(22, 36, 54, 0.08);
     }
 
-    /* Mini cabeçalho em linha única */
-    .capture-header {
-      padding: 9px 14px;
+    .mini-header {
+      padding: 10px 14px;
       background: var(--navy);
       color: #ffffff;
       display: flex;
@@ -251,38 +351,32 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      border-bottom: 3px solid var(--blue);
     }
 
-    .capture-title {
-      font-size: 0.92rem;
+    .mh-title {
+      font-size: 0.94rem;
       font-weight: 800;
       letter-spacing: -0.01em;
-      white-space: nowrap;
-    }
-
-    .capture-meta {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.7rem;
-      color: #cbd5e1;
-      font-weight: 600;
+      gap: 6px;
     }
 
-    .capture-date {
-      color: #f8fafc;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.14);
-      padding: 2px 7px;
-      border-radius: 5px;
+    .mh-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.69rem;
+      color: #dbe4ef;
+      font-weight: 600;
     }
 
     .legend-inline {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 0.67rem;
-      color: #e2e8f0;
     }
 
     .legend-inline span {
@@ -298,28 +392,38 @@
       display: inline-block;
     }
 
-    /* Tabela Ultra-Compacta */
+    .demo-banner {
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 4px 10px;
+      border-bottom: 1px solid #fde68a;
+    }
+
+    /* Tabelas Ultra Compactas */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
       font-variant-numeric: tabular-nums;
-      min-width: 600px;
     }
 
     thead th {
       background: #f1f5f9;
-      color: var(--slate);
-      font-size: 0.67rem;
+      color: #475569;
+      font-size: 0.68rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.03em;
-      padding: 6px 8px;
-      border-bottom: 1.5px solid #cbd5e1;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
       text-align: right;
       white-space: nowrap;
     }
@@ -327,115 +431,127 @@
     thead th:first-child {
       text-align: left;
       padding-left: 14px;
-      width: 24%;
     }
 
-    thead th:last-child {
+    thead th.col-today {
+      background: var(--blue-soft);
+      color: var(--blue);
       padding-right: 14px;
     }
 
-    thead th.th-today {
-      background: var(--blue-soft);
-      color: var(--blue);
-      border-left: 1px solid var(--blue-border);
-    }
-
-    /* Mini-cabeçalhos de seção */
-    tbody tr.section-row td {
+    tbody tr.group-row td {
       background: #e9eff7;
       color: var(--navy);
-      font-size: 0.65rem;
+      font-size: 0.66rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.055em;
-      padding: 3.5px 14px;
-      border-top: 1px solid #cbd5e1;
-      border-bottom: 1px solid #cbd5e1;
-      text-align: left;
+      padding: 4px 14px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid #d5dfec;
     }
 
     tbody tr.data-row td {
-      padding: 5px 8px;
+      padding: 6px 9px;
       font-size: 0.78rem;
-      border-bottom: 1px solid #edf2f7;
+      border-bottom: 1px solid #edf1f6;
       text-align: right;
       white-space: nowrap;
-      color: var(--navy);
+      vertical-align: middle;
     }
 
-    tbody tr.data-row:nth-of-type(even) td {
-      background: var(--zebra);
+    tbody tr.data-row:nth-child(even) td {
+      background: #fafcff;
     }
 
     tbody tr.data-row td:first-child {
       text-align: left;
       padding-left: 14px;
       font-weight: 700;
-      color: #1e293b;
+      color: var(--navy);
     }
 
-    tbody tr.data-row td.col-real {
-      font-weight: 700;
-    }
-
-    /* Coluna Meta Hoje destacada */
     tbody tr.data-row td.col-today {
-      background: var(--blue-soft) !important;
+      background: #eff6ff;
       color: var(--blue);
       font-weight: 800;
-      border-left: 1px solid var(--blue-border);
+      border-left: 1px solid #d4e3f8;
       padding-right: 14px;
     }
 
-    /* Badges compactos */
+    tbody tr.data-row:nth-child(even) td.col-today {
+      background: #e7f0fd;
+    }
+
+    /* Badges Semânticos Compactos */
     .badge {
       display: inline-block;
-      min-width: 48px;
+      min-width: 50px;
       text-align: center;
       padding: 2px 6px;
-      border-radius: 5px;
+      border-radius: 999px;
       font-size: 0.71rem;
       font-weight: 800;
       line-height: 1.2;
     }
 
-    .b-green { background: var(--green-soft); color: var(--green); }
-    .b-amber { background: var(--amber-soft); color: var(--amber); }
-    .b-red   { background: var(--red-soft);   color: var(--red); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-red   { background: var(--red-soft);   color: var(--red); }
+    .badge-neutral { background: #e2e8f0; color: #475569; }
 
-    /* Destaque leve Real. Ontem */
-    .y-hit  { color: var(--green); font-weight: 700; }
-    .y-miss { color: var(--red);   font-weight: 700; }
+    .yest-val {
+      font-weight: 700;
+    }
+    .yest-hit  { color: var(--green); }
+    .yest-miss { color: var(--red); }
+    .yest-na   { color: #94a3b8; font-weight: 500; }
 
-    /* Rodapé mínimo dentro do card */
-    .capture-footer {
-      padding: 5px 14px;
+    /* Sub-toolbar dentro da visão Vendedores / Curva C */
+    .sellers-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .card-footer {
+      padding: 6px 14px;
       background: #f8fafc;
       border-top: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.66rem;
+      gap: 6px;
+      font-size: 0.67rem;
       color: var(--muted);
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 16px;
+      bottom: 18px;
       left: 50%;
-      transform: translateX(-50%) translateY(14px);
+      transform: translateX(-50%) translateY(16px);
       background: var(--navy);
       color: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.18s ease;
-      z-index: 999;
+      transition: all 0.2s ease;
+      z-index: 1000;
+      white-space: nowrap;
     }
 
     .toast.show {
@@ -443,85 +559,166 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 600px) {
-      .store-chips {
-        display: none;
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
       }
-      .store-select {
-        max-width: none;
-        width: 100%;
+      .no-print,
+      .exit-print-btn,
+      .toast {
+        display: none !important;
       }
-      .legend-inline {
-        display: none;
+      .capture-card {
+        border: 1px solid #d5dde7;
+        box-shadow: none;
+        max-width: 100%;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Botão flutuante para sair do Modo Print -->
+  <!-- Botão discreto para sair do Modo Print -->
   <button type="button" class="exit-print-btn" id="exitPrintBtn">✕ Sair do Modo Print</button>
 
-  <!-- ===================================================================
-       BARRA DE CONTROLES (FORA DA MOLDURA DE PRINT)
-       =================================================================== -->
-  <section class="controls-wrap" aria-label="Controles do painel">
-    <div class="controls-top">
-      <div class="controls-left">
-        <span class="brand-mini">MR10</span>
+  <!-- =================================================================
+       BARRA DE CONTROLES (FORA DA ÁREA DE RECORTE / .no-print)
+       ================================================================= -->
+  <header class="control-bar no-print" aria-label="Controles do painel">
+    <!-- Linha 1: Loja + Visão + Ações -->
+    <div class="ctrl-row">
+      <div class="ctrl-left">
         <select class="store-select" id="storeSelect" aria-label="Selecionar loja ou MR10"></select>
+
+        <div class="seg-group" role="group" aria-label="Alternar visão">
+          <button type="button" class="seg-btn active" data-view="summary">Resumo Loja</button>
+          <button type="button" class="seg-btn" data-view="sellers">Vendedores / Curva C</button>
+        </div>
       </div>
 
-      <div class="controls-actions">
-        <button type="button" class="btn btn-ghost" id="printModeBtn" title="Esconder controles para recortar a tela">
-          ✂ Modo Print
-        </button>
-        <button type="button" class="btn btn-primary" id="copySummaryBtn">
-          Copiar Resumo (Texto)
-        </button>
+      <div class="ctrl-right">
+        <button type="button" class="btn btn-primary" id="copyBtn">Copiar Resumo</button>
+        <button type="button" class="btn btn-print" id="printModeBtn">✂ Modo Print</button>
       </div>
     </div>
 
-    <div class="store-chips" id="storeChips"></div>
-  </section>
+    <!-- Linha 2: Chips rápidos das lojas -->
+    <div class="ctrl-row divider">
+      <div class="chips-row" id="storeChips"></div>
+    </div>
 
-  <!-- ===================================================================
-       ÁREA DE RECORTE (CARD COMPACTO — IDEAL PARA PRINT / WHATSAPP)
-       =================================================================== -->
+    <!-- Linha 3: Importação vp.xlsx / vr.xlsx + Dia útil + Snapshot -->
+    <div class="ctrl-row divider">
+      <div class="ctrl-left">
+        <label class="file-label" id="vpLabel" title="Importar base acumulada de Produtos (vp.xlsx)">
+          <span>📥 vp.xlsx</span>
+          <span class="count-badge hidden" id="vpCount">0</span>
+          <input type="file" id="vpInput" accept=".xlsx,.xls,.csv" />
+        </label>
+
+        <label class="file-label" id="vrLabel" title="Importar base acumulada de Serviços/Ativações (vr.xlsx)">
+          <span>📥 vr.xlsx</span>
+          <span class="count-badge hidden" id="vrCount">0</span>
+          <input type="file" id="vrInput" accept=".xlsx,.xls,.csv" />
+        </label>
+
+        <div class="du-wrap" title="Dias úteis decorridos em Janeiro/2027 (base 20 DU)">
+          <span>Dia útil:</span>
+          <input type="number" class="du-input" id="duInput" min="1" max="20" value="10" />
+          <span>/ 20 (Jan/27)</span>
+        </div>
+      </div>
+
+      <div class="ctrl-right">
+        <button type="button" class="btn" id="saveSnapshotBtn" title="Salva o realizado atual de Aparelhos/Acessórios para calcular o delta de amanhã">
+          💾 Salvar Retrato Hoje
+        </button>
+        <button type="button" class="btn btn-danger" id="resetDataBtn" title="Limpar dados importados e voltar à demonstração">
+          Zerar Dados
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =================================================================
+       ÁREA DE RECORTE COMPACTA (max-width: 780px | Pronta p/ WhatsApp)
+       ================================================================= -->
   <main class="capture-card" id="captureCard">
-    <header class="capture-header">
-      <div class="capture-title" id="captureTitle">MR10 · Consolidado Regional</div>
-      <div class="capture-meta">
-        <div class="legend-inline">
+    <!-- Mini Cabeçalho em linha única -->
+    <div class="mini-header">
+      <div class="mh-title" id="miniHeaderTitle">MR10 · Consolidado</div>
+      <div class="mh-right">
+        <span class="legend-inline">
           <span><i class="dot" style="background:#22c55e;"></i> ≥90%</span>
           <span><i class="dot" style="background:#f59e0b;"></i> 70–89%</span>
           <span><i class="dot" style="background:#ef4444;"></i> &lt;70%</span>
-        </div>
-        <span class="capture-date" id="captureDate">01/01/2027</span>
+        </span>
+        <span id="miniHeaderDate">Base: Demo | DU 10/20</span>
       </div>
-    </header>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>KPI</th>
-            <th>Meta</th>
-            <th>Real.</th>
-            <th>% Real.</th>
-            <th>% Proj.</th>
-            <th>Meta Ontem</th>
-            <th>Real. Ontem</th>
-            <th class="th-today">Meta Hoje</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody"></tbody>
-      </table>
     </div>
 
-    <footer class="capture-footer">
-      <span>Base demonstrativa · Ritmo 10/20 DU (50%)</span>
-      <span>MR10 · Janeiro/2027</span>
-    </footer>
+    <!-- Aviso sutil de dados de demonstração -->
+    <div class="demo-banner" id="demoBanner">
+      Dados de demonstração — importe <strong>vp.xlsx</strong> e <strong>vr.xlsx</strong> para atualizar com números reais
+    </div>
+
+    <!-- VISÃO 1: RESUMO LOJA -->
+    <section id="summaryView">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>KPI</th>
+              <th>Meta</th>
+              <th>Realizado</th>
+              <th>% Real.</th>
+              <th>% Proj.</th>
+              <th>Meta Ontem</th>
+              <th>Real. Ontem</th>
+              <th class="col-today">Meta Hoje</th>
+            </tr>
+          </thead>
+          <tbody id="summaryTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VISÃO 2: VENDEDORES / CURVA C -->
+    <section id="sellersView" class="hidden">
+      <div class="sellers-subbar">
+        <span id="sellersInfoText">Classificação ABC por receita acumulada (vp + vr) dentro da loja</span>
+        <div class="seg-group no-print" role="group" aria-label="Filtrar vendedores">
+          <button type="button" class="seg-btn active" data-sfilter="all">Todos</button>
+          <button type="button" class="seg-btn" data-sfilter="C">Só Curva C</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vendedor</th>
+              <th>Aparelhos (R$)</th>
+              <th>Acessórios (R$)</th>
+              <th>Ativ. (Gross/Up)</th>
+              <th>Resid. (BL/TV/Multi)</th>
+              <th>Última Venda</th>
+              <th>Status / Curva</th>
+            </tr>
+          </thead>
+          <tbody id="sellersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Rodapé compacto -->
+    <div class="card-footer">
+      <span id="footerLeft">Faturamento = Aparelhos + Acessórios (vp) + Comissões (vr)</span>
+      <span id="footerRight">Jan/2027 · 20 dias úteis (seg–sex)</span>
+    </div>
   </main>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -530,175 +727,501 @@
     (function () {
       'use strict';
 
-      // =================================================================
-      // GRUPOS E KPIs EXATOS
-      // =================================================================
-      const KPI_GROUPS = [
-        {
-          label: 'Receita',
-          kpis: [
-            { key: 'fat',   label: 'Faturamento (R$)', type: 'currency' },
-            { key: 'apRs',  label: 'Aparelho (R$)',    type: 'currency' },
-            { key: 'acess', label: 'Acessório (R$)',   type: 'currency' }
-          ]
-        },
-        {
-          label: 'Volume Móvel',
-          kpis: [
-            { key: 'gross', label: 'Gross Total', type: 'int' },
-            { key: 'conta', label: 'Conta',       type: 'int' },
-            { key: 'ctrl',  label: 'Ctrl',        type: 'int' },
-            { key: 'up',    label: 'Up Plano',    type: 'int' }
-          ]
-        },
-        {
-          label: 'Residencial & Multi',
-          kpis: [
-            { key: 'virtua', label: 'Vírtua', type: 'int' },
-            { key: 'tv',     label: 'TV',     type: 'int' },
-            { key: 'multi',  label: 'Multi',  type: 'int' }
-          ]
-        },
-        {
-          label: 'Anexação',
-          kpis: [
-            { key: 'apQtd', label: 'Aparelho (Qtd)', type: 'int' },
-            { key: 'seg',   label: 'Seguros',        type: 'int' }
-          ]
-        }
-      ];
+      const STORAGE_KEY = 'mr10_painel_dados_v2';
+      const SNAPSHOT_KEY = 'mr10_painel_snapshot_vp_v2';
+      const TOTAL_DU = 20;
 
-      const ALL_KPIS = KPI_GROUPS.flatMap(g => g.kpis);
-      const DIAS_UTEIS_TOTAL = 20;
-      const DIAS_UTEIS_TRANSC = 10;
-      const FATOR_PROJ = DIAS_UTEIS_TOTAL / DIAS_UTEIS_TRANSC; // 2.0
-
-      // =================================================================
-      // DADOS DEMONSTRATIVOS CONSISTENTES (SOMA DAS 7 LOJAS = MR10)
-      // =================================================================
+      // ===================================================================
+      // METAS MENSAIS FIXAS (Janeiro/2027 = Meta Diária Enxuta × 20 DU)
+      // ===================================================================
       const STORES = [
+        {
+          id: 'mr10',
+          name: 'MR10 (Total)',
+          shortName: 'MR10',
+          manager: 'Regional (7 lojas)',
+          isMR: true,
+          meta: { fat: 304000, apRs: 470000, apQtd: 260, acess: 79000, seg: 140, gross: 820, conta: 260, ctrl: 440, up: 640, virtua: 180, tv: 100, multi: 440 }
+        },
         {
           id: 'moinhos',
           name: 'Moinhos',
+          shortName: 'Moinhos',
           manager: 'Cleonice',
-          meta:     { fat: 60000, apRs: 160000, acess: 24000, gross: 130, conta: 52, ctrl: 108, up: 105, virtua: 34, tv: 20, multi: 76, apQtd: 44, seg: 22 },
-          real:     { fat: 33600, apRs: 86400,  acess: 12960, gross: 71,  conta: 28, ctrl: 57,  up: 54,  virtua: 19, tv: 11, multi: 42, apQtd: 24, seg: 12 },
-          metaDay:  { fat: 3000,  apRs: 8000,   acess: 1200,  gross: 7,   conta: 3,  ctrl: 6,   up: 6,   virtua: 2,  tv: 1,  multi: 4,  apQtd: 3,  seg: 2 },
-          yestReal: { fat: 3450,  apRs: 9200,   acess: 1420,  gross: 8,   conta: 3,  ctrl: 7,   up: 5,   virtua: 2,  tv: 2,  multi: 5,  apQtd: 3,  seg: 2 }
+          meta: { fat: 60000, apRs: 160000, apQtd: 60, acess: 24000, seg: 40, gross: 140, conta: 60, ctrl: 120, up: 120, virtua: 40, tv: 20, multi: 80 }
         },
         {
           id: 'sap-matriz',
           name: 'Sap. Matriz',
+          shortName: 'Sap. Matriz',
           manager: 'Cássia',
-          meta:     { fat: 58000, apRs: 80000,  acess: 15000, gross: 160, conta: 48, ctrl: 76,  up: 125, virtua: 32, tv: 16, multi: 82, apQtd: 50, seg: 25 },
-          real:     { fat: 29870, apRs: 42400,  acess: 7350,  gross: 82,  conta: 25, ctrl: 39,  up: 60,  virtua: 14, tv: 7,  multi: 40, apQtd: 26, seg: 13 },
-          metaDay:  { fat: 2900,  apRs: 4000,   acess: 750,   gross: 8,   conta: 3,  ctrl: 4,   up: 7,   virtua: 2,  tv: 1,  multi: 5,  apQtd: 3,  seg: 2 },
-          yestReal: { fat: 3120,  apRs: 4600,   acess: 680,   gross: 9,   conta: 3,  ctrl: 4,   up: 6,   virtua: 1,  tv: 1,  multi: 4,  apQtd: 3,  seg: 2 }
+          meta: { fat: 58000, apRs: 80000, apQtd: 60, acess: 15000, seg: 40, gross: 160, conta: 60, ctrl: 80, up: 140, virtua: 40, tv: 20, multi: 100 }
         },
         {
           id: 'sap-calcadao',
           name: 'Sap. Calçadão',
+          shortName: 'Sap. Calç.',
           manager: 'Bárbara',
-          meta:     { fat: 48000, apRs: 55000,  acess: 9000,  gross: 130, conta: 39, ctrl: 62,  up: 96,  virtua: 22, tv: 10, multi: 62, apQtd: 34, seg: 17 },
-          real:     { fat: 22560, apRs: 26400,  acess: 4590,  gross: 59,  conta: 18, ctrl: 29,  up: 44,  virtua: 10, tv: 4,  multi: 29, apQtd: 16, seg: 8 },
-          metaDay:  { fat: 2400,  apRs: 2750,   acess: 450,   gross: 7,   conta: 2,  ctrl: 4,   up: 5,   virtua: 2,  tv: 1,  multi: 4,  apQtd: 2,  seg: 1 },
-          yestReal: { fat: 2180,  apRs: 2400,   acess: 510,   gross: 6,   conta: 2,  ctrl: 3,   up: 4,   virtua: 1,  tv: 0,  multi: 3,  apQtd: 2,  seg: 1 }
+          meta: { fat: 48000, apRs: 55000, apQtd: 40, acess: 9000, seg: 20, gross: 140, conta: 40, ctrl: 80, up: 100, virtua: 40, tv: 20, multi: 80 }
         },
         {
           id: 'esteio',
           name: 'Esteio',
+          shortName: 'Esteio',
           manager: 'Ester',
-          meta:     { fat: 40000, apRs: 55000,  acess: 9000,  gross: 120, conta: 36, ctrl: 57,  up: 91,  virtua: 22, tv: 12, multi: 60, apQtd: 34, seg: 17 },
-          real:     { fat: 18800, apRs: 24200,  acess: 3960,  gross: 55,  conta: 17, ctrl: 26,  up: 42,  virtua: 8,  tv: 5,  multi: 26, apQtd: 15, seg: 7 },
-          metaDay:  { fat: 2000,  apRs: 2750,   acess: 450,   gross: 6,   conta: 2,  ctrl: 3,   up: 5,   virtua: 2,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 },
-          yestReal: { fat: 1750,  apRs: 2100,   acess: 380,   gross: 5,   conta: 2,  ctrl: 2,   up: 4,   virtua: 1,  tv: 0,  multi: 2,  apQtd: 1,  seg: 1 }
+          meta: { fat: 40000, apRs: 55000, apQtd: 40, acess: 9000, seg: 20, gross: 120, conta: 40, ctrl: 60, up: 100, virtua: 40, tv: 20, multi: 60 }
         },
         {
           id: 'taquara',
           name: 'Taquara',
+          shortName: 'Taquara',
           manager: 'Eduarda',
-          meta:     { fat: 38000, apRs: 45000,  acess: 8000,  gross: 100, conta: 30, ctrl: 48,  up: 81,  virtua: 22, tv: 12, multi: 54, apQtd: 34, seg: 17 },
-          real:     { fat: 19950, apRs: 23850,  acess: 4240,  gross: 52,  conta: 16, ctrl: 25,  up: 41,  virtua: 12, tv: 6,  multi: 28, apQtd: 18, seg: 9 },
-          metaDay:  { fat: 1900,  apRs: 2250,   acess: 400,   gross: 5,   conta: 2,  ctrl: 3,   up: 5,   virtua: 2,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 },
-          yestReal: { fat: 2150,  apRs: 2600,   acess: 470,   gross: 6,   conta: 2,  ctrl: 3,   up: 5,   virtua: 2,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 }
+          meta: { fat: 38000, apRs: 45000, apQtd: 40, acess: 8000, seg: 20, gross: 100, conta: 40, ctrl: 60, up: 100, virtua: 40, tv: 20, multi: 60 }
         },
         {
           id: 'parobe',
           name: 'Parobé',
+          shortName: 'Parobé',
           manager: 'Nagai',
-          meta:     { fat: 36000, apRs: 45000,  acess: 8000,  gross: 100, conta: 30, ctrl: 47,  up: 81,  virtua: 22, tv: 12, multi: 54, apQtd: 34, seg: 17 },
-          real:     { fat: 15840, apRs: 18900,  acess: 3200,  gross: 42,  conta: 12, ctrl: 20,  up: 33,  virtua: 8,  tv: 4,  multi: 21, apQtd: 13, seg: 6 },
-          metaDay:  { fat: 1800,  apRs: 2250,   acess: 400,   gross: 5,   conta: 2,  ctrl: 3,   up: 5,   virtua: 2,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 },
-          yestReal: { fat: 1480,  apRs: 1750,   acess: 290,   gross: 4,   conta: 1,  ctrl: 2,   up: 3,   virtua: 0,  tv: 0,  multi: 2,  apQtd: 1,  seg: 0 }
+          meta: { fat: 36000, apRs: 45000, apQtd: 40, acess: 8000, seg: 20, gross: 100, conta: 40, ctrl: 60, up: 100, virtua: 40, tv: 20, multi: 60 }
         },
         {
           id: 'igrejinha',
           name: 'Igrejinha',
+          shortName: 'Igrejinha',
           manager: 'Carolina',
-          meta:     { fat: 24000, apRs: 30000,  acess: 6000,  gross: 75,  conta: 23, ctrl: 35,  up: 60,  virtua: 18, tv: 8,  multi: 41, apQtd: 24, seg: 12 },
-          real:     { fat: 13200, apRs: 16200,  acess: 3180,  gross: 40,  conta: 12, ctrl: 19,  up: 31,  virtua: 10, tv: 4,  multi: 22, apQtd: 13, seg: 7 },
-          metaDay:  { fat: 1200,  apRs: 1500,   acess: 300,   gross: 4,   conta: 2,  ctrl: 2,   up: 3,   virtua: 1,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 },
-          yestReal: { fat: 1340,  apRs: 1800,   acess: 350,   gross: 5,   conta: 2,  ctrl: 2,   up: 4,   virtua: 1,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 }
+          meta: { fat: 24000, apRs: 30000, apQtd: 40, acess: 6000, seg: 20, gross: 80, conta: 40, ctrl: 40, up: 60, virtua: 20, tv: 20, multi: 60 }
         }
       ];
 
-      function buildConsolidated() {
-        const total = {
-          id: 'mr10',
-          name: 'MR10 (Total)',
-          manager: 'Consolidado Regional',
-          isMR: true,
-          meta: {},
-          real: {},
-          metaDay: {},
-          yestReal: {}
+      const REGULAR_STORES = STORES.filter(s => !s.isMR);
+
+      // ===================================================================
+      // DADOS DE DEMONSTRAÇÃO INICIAIS
+      // ===================================================================
+      function createDemoData() {
+        const byStore = {
+          'moinhos':      { apRs: 84000, apQtd: 30, acess: 12800, seg: 18, conta: 29, ctrl: 58, gross: 87, up: 56, virtua: 19, tv: 10, multi: 40, comissao: 9200,  yest: { conta: 3, ctrl: 6, gross: 9, up: 5, virtua: 2, tv: 1, multi: 4, comissao: 950 } },
+          'sap-matriz':   { apRs: 43200, apQtd: 29, acess: 7400,  seg: 19, conta: 27, ctrl: 41, gross: 68, up: 62, virtua: 16, tv: 7,  multi: 44, comissao: 8400,  yest: { conta: 3, ctrl: 4, gross: 7, up: 6, virtua: 1, tv: 1, multi: 5, comissao: 820 } },
+          'sap-calcadao': { apRs: 26800, apQtd: 18, acess: 4200,  seg: 9,  conta: 19, ctrl: 34, gross: 53, up: 45, virtua: 14, tv: 5,  multi: 31, comissao: 6100,  yest: { conta: 2, ctrl: 3, gross: 5, up: 4, virtua: 1, tv: 0, multi: 3, comissao: 600 } },
+          'esteio':       { apRs: 24500, apQtd: 17, acess: 4000,  seg: 8,  conta: 18, ctrl: 27, gross: 45, up: 44, virtua: 12, tv: 6,  multi: 26, comissao: 5400,  yest: { conta: 2, ctrl: 2, gross: 4, up: 4, virtua: 1, tv: 0, multi: 2, comissao: 520 } },
+          'taquara':      { apRs: 23100, apQtd: 19, acess: 4150,  seg: 10, conta: 20, ctrl: 29, gross: 49, up: 47, virtua: 18, tv: 8,  multi: 29, comissao: 5900,  yest: { conta: 2, ctrl: 3, gross: 5, up: 5, virtua: 2, tv: 1, multi: 3, comissao: 640 } },
+          'parobe':       { apRs: 18400, apQtd: 15, acess: 3100,  seg: 7,  conta: 14, ctrl: 22, gross: 36, up: 35, virtua: 11, tv: 5,  multi: 21, comissao: 4200,  yest: { conta: 1, ctrl: 2, gross: 3, up: 3, virtua: 0, tv: 0, multi: 2, comissao: 380 } },
+          'igrejinha':    { apRs: 15600, apQtd: 18, acess: 2950,  seg: 9,  conta: 17, ctrl: 20, gross: 37, up: 29, virtua: 10, tv: 6,  multi: 25, comissao: 3700,  yest: { conta: 2, ctrl: 2, gross: 4, up: 3, virtua: 1, tv: 1, multi: 3, comissao: 410 } }
         };
-        ALL_KPIS.forEach(k => {
-          total.meta[k.key] = STORES.reduce((s, x) => s + x.meta[k.key], 0);
-          total.real[k.key] = STORES.reduce((s, x) => s + x.real[k.key], 0);
-          total.metaDay[k.key] = STORES.reduce((s, x) => s + x.metaDay[k.key], 0);
-          total.yestReal[k.key] = STORES.reduce((s, x) => s + x.yestReal[k.key], 0);
+
+        const sellers = [
+          { storeId: 'moinhos', name: 'Ana Paula (Demo)', apRs: 32000, acess: 5100, gross: 34, up: 22, virtua: 8, tv: 4, multi: 16, comissao: 3600, lastDate: '2027-01-14' },
+          { storeId: 'moinhos', name: 'Lucas Mendes (Demo)', apRs: 29500, acess: 4300, gross: 31, up: 20, virtua: 7, tv: 4, multi: 15, comissao: 3100, lastDate: '2027-01-14' },
+          { storeId: 'moinhos', name: 'Rafael Costa (Demo)', apRs: 22500, acess: 3400, gross: 22, up: 14, virtua: 4, tv: 2, multi: 9,  comissao: 2500, lastDate: '2027-01-11' },
+          { storeId: 'sap-matriz', name: 'Juliana Rocha (Demo)', apRs: 24200, acess: 4100, gross: 38, up: 34, virtua: 9, tv: 4, multi: 24, comissao: 4700, lastDate: '2027-01-14' },
+          { storeId: 'sap-matriz', name: 'Bruno Silva (Demo)', apRs: 19000, acess: 3300, gross: 30, up: 28, virtua: 7, tv: 3, multi: 20, comissao: 3700, lastDate: '2027-01-12' },
+          { storeId: 'esteio', name: 'Camila Souza (Demo)', apRs: 15100, acess: 2500, gross: 26, up: 25, virtua: 8, tv: 4, multi: 16, comissao: 3200, lastDate: '2027-01-14' },
+          { storeId: 'esteio', name: 'Pedro Alves (Demo)', apRs: 9400,  acess: 1500, gross: 19, up: 19, virtua: 4, tv: 2, multi: 10, comissao: 2200, lastDate: '2027-01-09' },
+          { storeId: 'parobe', name: 'Fernanda Lima (Demo)', apRs: 12100, acess: 2100, gross: 22, up: 21, virtua: 8, tv: 4, multi: 14, comissao: 2700, lastDate: '2027-01-14' },
+          { storeId: 'parobe', name: 'Diego Nunes (Demo)', apRs: 6300,  acess: 1000, gross: 14, up: 14, virtua: 3, tv: 1, multi: 7,  comissao: 1500, lastDate: '2027-01-08' }
+        ];
+
+        return {
+          isDemo: true,
+          vpRowsCount: 0,
+          vrRowsCount: 0,
+          lastVrDate: '2027-01-14',
+          duPassed: 10,
+          byStore,
+          sellers
+        };
+      }
+
+      // ===================================================================
+      // ESTADO DA APLICAÇÃO
+      // ===================================================================
+      let state = {
+        selectedStoreId: 'mr10',
+        view: 'summary',        // 'summary' | 'sellers'
+        sellerFilter: 'all',    // 'all' | 'C'
+        vpRows: null,
+        vrRows: null,
+        data: createDemoData(),
+        snapshotVp: null        // { dateStr, byStore: { [id]: { apRs, apQtd, acess } } }
+      };
+
+      // Carrega do localStorage
+      function loadFromStorage() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.byStore) state.data = parsed;
+          }
+          const snap = localStorage.getItem(SNAPSHOT_KEY);
+          if (snap) state.snapshotVp = JSON.parse(snap);
+        } catch (err) {
+          console.warn('Erro ao ler localStorage:', err);
+        }
+      }
+
+      function saveToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        } catch (err) {
+          console.warn('Erro ao salvar no localStorage:', err);
+        }
+      }
+
+      // ===================================================================
+      // NORMALIZAÇÃO E UTILITÁRIOS
+      // ===================================================================
+      function normalizeText(str) {
+        return String(str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toUpperCase()
+          .trim();
+      }
+
+      function mapStoreId(rawLocation) {
+        const t = normalizeText(rawLocation);
+        if (t.includes('MOINHOS')) return 'moinhos';
+        if (t.includes('SAPUCAIA MATRIZ')) return 'sap-matriz';
+        if (t.includes('SAPUCAIA CALCADAO') || t.includes('CALCADAO')) return 'sap-calcadao';
+        if (t.includes('ESTEIO')) return 'esteio';
+        if (t.includes('TAQUARA')) return 'taquara';
+        if (t.includes('PAROBE')) return 'parobe';
+        if (t.includes('IGREJINHA')) return 'igrejinha';
+        return null;
+      }
+
+      function parseNumber(val) {
+        if (typeof val === 'number' && !isNaN(val)) return val;
+        if (val === null || val === undefined || val === '') return 0;
+        let s = String(val).trim().replace(/[R$\s]/g, '');
+        if (s.includes(',') && s.includes('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else if (s.includes(',')) {
+          s = s.replace(',', '.');
+        }
+        const n = parseFloat(s);
+        return isNaN(n) ? 0 : n;
+      }
+
+      function parseExcelDate(val) {
+        if (!val && val !== 0) return null;
+        if (val instanceof Date && !isNaN(val)) {
+          return val.toISOString().slice(0, 10);
+        }
+        if (typeof val === 'number') {
+          // Serial Excel (base 1899-12-30)
+          const utcDays = Math.floor(val - 25569);
+          const d = new Date(utcDays * 86400 * 1000);
+          if (!isNaN(d)) return d.toISOString().slice(0, 10);
+        }
+        const s = String(val).trim();
+        // YYYY-MM-DD
+        const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+        // DD/MM/YYYY
+        const brMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+        if (brMatch) {
+          const dd = brMatch[1].padStart(2, '0');
+          const mm = brMatch[2].padStart(2, '0');
+          return `${brMatch[3]}-${mm}-${dd}`;
+        }
+        return null;
+      }
+
+      function formatDateBR(iso) {
+        if (!iso || iso.length < 10) return '—';
+        const parts = iso.split('-');
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function formatShortDateBR(iso) {
+        if (!iso || iso.length < 10) return '—';
+        const parts = iso.split('-');
+        return `${parts[2]}/${parts[1]}`;
+      }
+
+      function daysBetween(isoStart, isoEnd) {
+        if (!isoStart || !isoEnd) return 99;
+        const d1 = new Date(isoStart + 'T12:00:00');
+        const d2 = new Date(isoEnd + 'T12:00:00');
+        return Math.max(0, Math.round((d2 - d1) / 86400000));
+      }
+
+      function formatBRL(v) {
+        return 'R$ ' + Math.round(v || 0).toLocaleString('pt-BR');
+      }
+
+      function formatInt(v) {
+        return Math.round(v || 0).toLocaleString('pt-BR');
+      }
+
+      function formatPct(p) {
+        return (isFinite(p) ? p : 0).toFixed(1).replace('.', ',') + '%';
+      }
+
+      function getBadgeClass(pct) {
+        if (pct >= 90) return 'badge-green';
+        if (pct >= 70) return 'badge-amber';
+        return 'badge-red';
+      }
+
+      // Lê um arquivo Excel/CSV usando SheetJS (cabeçalho na linha 3 -> range: 2)
+      function readSpreadsheet(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = e => {
+            try {
+              const data = new Uint8Array(e.target.result);
+              const wb = XLSX.read(data, { type: 'array' });
+              const sheetName = wb.SheetNames.includes('Planilha') ? 'Planilha' : wb.SheetNames[0];
+              const ws = wb.Sheets[sheetName];
+              const rows = XLSX.utils.sheet_to_json(ws, { range: 2, defval: '' });
+              resolve(rows);
+            } catch (err) {
+              reject(err);
+            }
+          };
+          reader.onerror = () => reject(new Error('Falha ao ler arquivo.'));
+          reader.readAsArrayBuffer(file);
         });
-        return total;
       }
 
-      const ALL_ENTITIES = [buildConsolidated(), ...STORES];
-      let selectedId = 'mr10';
+      // ===================================================================
+      // PROCESSAMENTO DOS ARQUIVOS vp.xlsx E vr.xlsx
+      // ===================================================================
+      function processLoadedFiles() {
+        const emptyBucket = () => ({
+          apRs: 0, apQtd: 0, acess: 0, seg: 0,
+          conta: 0, ctrl: 0, gross: 0, up: 0, virtua: 0, tv: 0, multi: 0, comissao: 0,
+          yest: { conta: 0, ctrl: 0, gross: 0, up: 0, virtua: 0, tv: 0, multi: 0, comissao: 0 }
+        });
 
-      // =================================================================
-      // FORMATADORES E HELPERS
-      // =================================================================
-      function formatVal(val, type) {
-        if (type === 'currency') return 'R$ ' + Math.round(val).toLocaleString('pt-BR');
-        return Math.round(val).toLocaleString('pt-BR');
+        const byStore = {};
+        REGULAR_STORES.forEach(s => { byStore[s.id] = emptyBucket(); });
+
+        const sellersMap = {};
+        const getSeller = (storeId, rawName) => {
+          const cleanName = String(rawName || 'Sem vendedor').trim();
+          const key = `${storeId}__${normalizeText(cleanName)}`;
+          if (!sellersMap[key]) {
+            sellersMap[key] = {
+              storeId,
+              name: cleanName,
+              apRs: 0, acess: 0, gross: 0, up: 0, virtua: 0, tv: 0, multi: 0, comissao: 0,
+              lastDate: ''
+            };
+          }
+          return sellersMap[key];
+        };
+
+        // 1. Processa vp.xlsx (Produtos)
+        let vpValid = 0;
+        if (state.vpRows && state.vpRows.length) {
+          state.vpRows.forEach(row => {
+            const localVal = row['Local'] || row['local'] || '';
+            const storeId = mapStoreId(localVal);
+            if (!storeId) return;
+
+            vpValid++;
+            const qtd = parseNumber(row['Qtd']);
+            const valor = parseNumber(row['Valor']);
+            const tipo = parseNumber(row['Tipo']);
+            const grupo = normalizeText(row['Grupo']);
+            const vendedor = row['Vendedor'] || 'Sem vendedor';
+
+            const st = byStore[storeId];
+            const sl = getSeller(storeId, vendedor);
+
+            const isAparelho = tipo === 1 || grupo.includes('TIER') || grupo.includes('CELULAR');
+            if (isAparelho) {
+              st.apRs += valor;
+              st.apQtd += qtd;
+              sl.apRs += valor;
+            } else {
+              st.acess += valor;
+              sl.acess += valor;
+            }
+          });
+        }
+
+        // 2. Processa vr.xlsx (Serviços / Ativações)
+        let vrValid = 0;
+        let lastDate = '';
+        const distinctDates = new Set();
+
+        if (state.vrRows && state.vrRows.length) {
+          // Primeira passada para achar a data mais recente e os dias úteis
+          state.vrRows.forEach(row => {
+            const status = normalizeText(row['Status da Auditoria']);
+            if (status.includes('CANCELADA')) return;
+            const dIso = parseExcelDate(row['Data']);
+            if (dIso) {
+              distinctDates.add(dIso);
+              if (!lastDate || dIso > lastDate) lastDate = dIso;
+            }
+          });
+
+          // Segunda passada para acumular métricas
+          state.vrRows.forEach(row => {
+            const status = normalizeText(row['Status da Auditoria']);
+            if (status.includes('CANCELADA')) return;
+
+            const lojaVal = row['Loja (Venda)'] || row['Loja'] || '';
+            const storeId = mapStoreId(lojaVal);
+            if (!storeId) return;
+
+            vrValid++;
+            const dIso = parseExcelDate(row['Data']);
+            const isYest = lastDate && dIso === lastDate;
+            const tipoAtiv = normalizeText(row['Tipo de Ativação'] || row['Tipo de Ativacao']);
+            const combo = normalizeText(row['Combo']);
+            const comissao = parseNumber(row['Comissão'] || row['Comissao']) + parseNumber(row['Comissão Res'] || row['Comissao Res']);
+            const vendedor = row['Vendedor'] || 'Sem vendedor';
+
+            const st = byStore[storeId];
+            const sl = getSeller(storeId, vendedor);
+
+            st.comissao += comissao;
+            sl.comissao += comissao;
+            if (isYest) st.yest.comissao += comissao;
+
+            if (dIso && (!sl.lastDate || dIso > sl.lastDate)) {
+              sl.lastDate = dIso;
+            }
+
+            // Conta (Pós)
+            if (tipoAtiv.includes('ATIVACAO POS') || tipoAtiv.includes('MIGRACAO PRE - POS') || tipoAtiv.includes('MIGRACAO PRE-POS')) {
+              st.conta += 1;
+              st.gross += 1;
+              sl.gross += 1;
+              if (isYest) { st.yest.conta += 1; st.yest.gross += 1; }
+            }
+            // Controle
+            else if (tipoAtiv.includes('ATIVACAO CONTROLE') || tipoAtiv.includes('MIGRACAO PRE - CONTROLE') || tipoAtiv.includes('MIGRACAO PRE-CONTROLE')) {
+              st.ctrl += 1;
+              st.gross += 1;
+              sl.gross += 1;
+              if (isYest) { st.yest.ctrl += 1; st.yest.gross += 1; }
+            }
+            // UpGrade
+            else if (tipoAtiv.includes('UPGRADE')) {
+              st.up += 1;
+              sl.up += 1;
+              if (isYest) st.yest.up += 1;
+            }
+            // Vírtua
+            else if (tipoAtiv.includes('VIRTUA')) {
+              st.virtua += 1;
+              sl.virtua += 1;
+              if (isYest) st.yest.virtua += 1;
+            }
+            // TV
+            else if (tipoAtiv.includes('INSTALACAO TV') || (tipoAtiv.includes('TV') && tipoAtiv.includes('INSTALA'))) {
+              st.tv += 1;
+              sl.tv += 1;
+              if (isYest) st.yest.tv += 1;
+            }
+
+            // Multi (coluna Combo)
+            if (combo.includes('MULTI')) {
+              st.multi += 1;
+              sl.multi += 1;
+              if (isYest) st.yest.multi += 1;
+            }
+          });
+        }
+
+        const autoDU = distinctDates.size > 0
+          ? Math.min(TOTAL_DU, Math.max(1, distinctDates.size))
+          : state.data.duPassed || 10;
+
+        state.data = {
+          isDemo: false,
+          vpRowsCount: vpValid,
+          vrRowsCount: vrValid,
+          lastVrDate: lastDate || new Date().toISOString().slice(0, 10),
+          duPassed: autoDU,
+          byStore,
+          sellers: Object.values(sellersMap)
+        };
+
+        saveToStorage();
+        renderAll();
       }
 
-      function formatPct(pct) {
-        return pct.toFixed(1).replace('.', ',') + '%';
+      // Consolida dados da loja selecionada (ou soma das 7 lojas para MR10)
+      function getAggregatedReal(storeId) {
+        if (storeId !== 'mr10') {
+          return state.data.byStore[storeId] || {
+            apRs: 0, apQtd: 0, acess: 0, seg: 0,
+            conta: 0, ctrl: 0, gross: 0, up: 0, virtua: 0, tv: 0, multi: 0, comissao: 0,
+            yest: { conta: 0, ctrl: 0, gross: 0, up: 0, virtua: 0, tv: 0, multi: 0, comissao: 0 }
+          };
+        }
+
+        const agg = {
+          apRs: 0, apQtd: 0, acess: 0, seg: 0,
+          conta: 0, ctrl: 0, gross: 0, up: 0, virtua: 0, tv: 0, multi: 0, comissao: 0,
+          yest: { conta: 0, ctrl: 0, gross: 0, up: 0, virtua: 0, tv: 0, multi: 0, comissao: 0 }
+        };
+
+        REGULAR_STORES.forEach(s => {
+          const d = state.data.byStore[s.id];
+          if (!d) return;
+          agg.apRs += d.apRs || 0;
+          agg.apQtd += d.apQtd || 0;
+          agg.acess += d.acess || 0;
+          agg.seg += d.seg || 0;
+          agg.conta += d.conta || 0;
+          agg.ctrl += d.ctrl || 0;
+          agg.gross += d.gross || 0;
+          agg.up += d.up || 0;
+          agg.virtua += d.virtua || 0;
+          agg.tv += d.tv || 0;
+          agg.multi += d.multi || 0;
+          agg.comissao += d.comissao || 0;
+          if (d.yest) {
+            agg.yest.conta += d.yest.conta || 0;
+            agg.yest.ctrl += d.yest.ctrl || 0;
+            agg.yest.gross += d.yest.gross || 0;
+            agg.yest.up += d.yest.up || 0;
+            agg.yest.virtua += d.yest.virtua || 0;
+            agg.yest.tv += d.yest.tv || 0;
+            agg.yest.multi += d.yest.multi || 0;
+            agg.yest.comissao += d.yest.comissao || 0;
+          }
+        });
+        return agg;
       }
 
-      function badgeClass(pct) {
-        if (pct >= 90) return 'b-green';
-        if (pct >= 70) return 'b-amber';
-        return 'b-red';
-      }
-
-      function getCurrentEntity() {
-        return ALL_ENTITIES.find(e => e.id === selectedId) || ALL_ENTITIES[0];
-      }
-
-      // =================================================================
+      // ===================================================================
       // RENDERIZAÇÃO
-      // =================================================================
+      // ===================================================================
       const els = {
         storeSelect: document.getElementById('storeSelect'),
         storeChips: document.getElementById('storeChips'),
-        captureTitle: document.getElementById('captureTitle'),
-        captureDate: document.getElementById('captureDate'),
-        tableBody: document.getElementById('tableBody'),
-        copySummaryBtn: document.getElementById('copySummaryBtn'),
+        vpLabel: document.getElementById('vpLabel'),
+        vrLabel: document.getElementById('vrLabel'),
+        vpCount: document.getElementById('vpCount'),
+        vrCount: document.getElementById('vrCount'),
+        vpInput: document.getElementById('vpInput'),
+        vrInput: document.getElementById('vrInput'),
+        duInput: document.getElementById('duInput'),
+        saveSnapshotBtn: document.getElementById('saveSnapshotBtn'),
+        resetDataBtn: document.getElementById('resetDataBtn'),
+        copyBtn: document.getElementById('copyBtn'),
         printModeBtn: document.getElementById('printModeBtn'),
         exitPrintBtn: document.getElementById('exitPrintBtn'),
+        miniHeaderTitle: document.getElementById('miniHeaderTitle'),
+        miniHeaderDate: document.getElementById('miniHeaderDate'),
+        demoBanner: document.getElementById('demoBanner'),
+        summaryView: document.getElementById('summaryView'),
+        summaryTableBody: document.getElementById('summaryTableBody'),
+        sellersView: document.getElementById('sellersView'),
+        sellersTableBody: document.getElementById('sellersTableBody'),
+        sellersInfoText: document.getElementById('sellersInfoText'),
         toast: document.getElementById('toast')
       };
 
@@ -707,114 +1230,303 @@
         els.toast.textContent = msg;
         els.toast.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2200);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2600);
+      }
+
+      function getCurrentStore() {
+        return STORES.find(s => s.id === state.selectedStoreId) || STORES[0];
       }
 
       function renderSelectors() {
         els.storeSelect.innerHTML = '';
         els.storeChips.innerHTML = '';
 
-        ALL_ENTITIES.forEach(ent => {
+        STORES.forEach(s => {
           const opt = document.createElement('option');
-          opt.value = ent.id;
-          opt.textContent = ent.isMR ? 'MR10 (Total)' : `${ent.name} — ${ent.manager}`;
-          if (ent.id === selectedId) opt.selected = true;
+          opt.value = s.id;
+          opt.textContent = s.isMR ? 'MR10 (Total)' : `${s.name} — ${s.manager}`;
+          if (s.id === state.selectedStoreId) opt.selected = true;
           els.storeSelect.appendChild(opt);
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = 'store-chip' + (ent.isMR ? ' mr-chip' : '') + (ent.id === selectedId ? ' active' : '');
-          btn.textContent = ent.isMR ? 'MR10 (Total)' : ent.name;
+          btn.className = 'chip-btn' +
+            (s.isMR ? ' mr-chip' : '') +
+            (s.id === state.selectedStoreId ? ' active' : '');
+          btn.textContent = s.shortName;
           btn.addEventListener('click', () => {
-            selectedId = ent.id;
+            state.selectedStoreId = s.id;
             renderAll();
           });
           els.storeChips.appendChild(btn);
         });
       }
 
-      function renderCaptureCard(ent) {
-        els.captureTitle.textContent = ent.isMR
-          ? 'MR10 · Consolidado Regional'
-          : `MR10 · ${ent.name} — ${ent.manager}`;
+      function renderHeaderAndBadges() {
+        const s = getCurrentStore();
+        els.miniHeaderTitle.textContent = s.isMR
+          ? `MR10 · Consolidado (7 lojas)`
+          : `MR10 · ${s.name} — ${s.manager}`;
 
-        els.captureDate.textContent = new Date().toLocaleDateString('pt-BR', {
-          day: '2-digit',
-          month: '2-digit',
-          year: 'numeric'
-        });
+        const du = Math.min(TOTAL_DU, Math.max(1, parseInt(state.data.duPassed, 10) || 1));
+        els.duInput.value = du;
+        els.miniHeaderDate.textContent = `Base: ${formatDateBR(state.data.lastVrDate)} | DU ${du}/${TOTAL_DU}`;
 
-        const rows = [];
-        KPI_GROUPS.forEach(group => {
-          rows.push(`<tr class="section-row"><td colspan="8">${group.label}</td></tr>`);
+        els.demoBanner.classList.toggle('hidden', !state.data.isDemo);
 
-          group.kpis.forEach(k => {
-            const meta = ent.meta[k.key];
-            const real = ent.real[k.key];
-            const pctReal = (real / meta) * 100;
-            const pctProj = pctReal * FATOR_PROJ;
-            const mYest = ent.metaDay[k.key];
-            const rYest = ent.yestReal[k.key];
-            const yClass = rYest >= mYest ? 'y-hit' : 'y-miss';
+        if (state.data.vpRowsCount > 0) {
+          els.vpLabel.classList.add('loaded');
+          els.vpCount.classList.remove('hidden');
+          els.vpCount.textContent = `${state.data.vpRowsCount}`;
+        } else {
+          els.vpLabel.classList.remove('loaded');
+          els.vpCount.classList.add('hidden');
+        }
 
-            rows.push(`
+        if (state.data.vrRowsCount > 0) {
+          els.vrLabel.classList.add('loaded');
+          els.vrCount.classList.remove('hidden');
+          els.vrCount.textContent = `${state.data.vrRowsCount}`;
+        } else {
+          els.vrLabel.classList.remove('loaded');
+          els.vrCount.classList.add('hidden');
+        }
+      }
+
+      function getSnapshotDelta(storeId, field, currentVal) {
+        if (!state.snapshotVp || !state.snapshotVp.byStore) return null;
+        if (storeId === 'mr10') {
+          let prevSum = 0;
+          REGULAR_STORES.forEach(s => {
+            prevSum += (state.snapshotVp.byStore[s.id]?.[field] || 0);
+          });
+          return Math.max(0, currentVal - prevSum);
+        }
+        const prev = state.snapshotVp.byStore[storeId]?.[field];
+        if (typeof prev !== 'number') return null;
+        return Math.max(0, currentVal - prev);
+      }
+
+      function renderSummaryTable() {
+        const s = getCurrentStore();
+        const r = getAggregatedReal(s.id);
+        const m = s.meta;
+        const du = Math.min(TOTAL_DU, Math.max(1, parseInt(state.data.duPassed, 10) || 1));
+        const duRem = Math.max(1, TOTAL_DU - du);
+
+        const fatReal = (r.apRs || 0) + (r.acess || 0) + (r.comissao || 0);
+        const anexReal = r.apQtd > 0 ? (r.acess / r.apQtd) : 0;
+        const anexMeta = m.apQtd > 0 ? (m.acess / m.apQtd) : 0;
+
+        const yApRs = getSnapshotDelta(s.id, 'apRs', r.apRs);
+        const yApQtd = getSnapshotDelta(s.id, 'apQtd', r.apQtd);
+        const yAcess = getSnapshotDelta(s.id, 'acess', r.acess);
+
+        const groups = [
+          {
+            title: 'Receita',
+            rows: [
+              { label: 'Faturamento (R$)', type: 'brl', meta: m.fat, real: fatReal, yest: r.yest?.comissao > 0 ? (r.yest.comissao + (yApRs || 0) + (yAcess || 0)) : null },
+              { label: 'Aparelhos (R$)',   type: 'brl', meta: m.apRs, real: r.apRs, yest: yApRs },
+              { label: 'Acessórios (R$)',  type: 'brl', meta: m.acess, real: r.acess, yest: yAcess }
+            ]
+          },
+          {
+            title: 'Volume Móvel',
+            rows: [
+              { label: 'Aparelhos (Qtd)', type: 'int', meta: m.apQtd, real: r.apQtd, yest: yApQtd },
+              { label: 'Gross',           type: 'int', meta: m.gross, real: r.gross, yest: r.yest?.gross ?? 0 },
+              { label: 'Conta (Pós)',     type: 'int', meta: m.conta, real: r.conta, yest: r.yest?.conta ?? 0 },
+              { label: 'Controle',        type: 'int', meta: m.ctrl,  real: r.ctrl,  yest: r.yest?.ctrl ?? 0 },
+              { label: 'UpGrade',         type: 'int', meta: m.up,    real: r.up,    yest: r.yest?.up ?? 0 }
+            ]
+          },
+          {
+            title: 'Residencial & Multi',
+            rows: [
+              { label: 'Vírtua', type: 'int', meta: m.virtua, real: r.virtua, yest: r.yest?.virtua ?? 0 },
+              { label: 'TV',     type: 'int', meta: m.tv,     real: r.tv,     yest: r.yest?.tv ?? 0 },
+              { label: 'Multi',  type: 'int', meta: m.multi,  real: r.multi,  yest: r.yest?.multi ?? 0 }
+            ]
+          },
+          {
+            title: 'Anexação',
+            rows: [
+              { label: 'Acess. / Aparelho (R$)', type: 'anex', meta: anexMeta, real: anexReal, yest: null }
+            ]
+          }
+        ];
+
+        const html = [];
+        groups.forEach(g => {
+          html.push(`<tr class="group-row"><td colspan="8">${g.title}</td></tr>`);
+
+          g.rows.forEach(row => {
+            const fmt = val => row.type === 'brl' ? formatBRL(val) : row.type === 'anex' ? formatBRL(val) : formatInt(val);
+            const pctReal = row.meta > 0 ? (row.real / row.meta) * 100 : 0;
+            const pctProj = row.type === 'anex'
+              ? pctReal
+              : (row.meta > 0 ? ((row.real / du * TOTAL_DU) / row.meta) * 100 : 0);
+
+            const metaOntem = row.type === 'anex' ? row.meta : (row.meta / TOTAL_DU);
+            const metaHoje = row.type === 'anex' ? row.meta : Math.max(0, (row.meta - row.real) / duRem);
+
+            let yestHtml = `<span class="yest-na">—</span>`;
+            if (row.yest !== null && row.yest !== undefined) {
+              const hit = row.yest >= metaOntem;
+              yestHtml = `<span class="yest-val ${hit ? 'yest-hit' : 'yest-miss'}">${fmt(row.yest)}</span>`;
+            }
+
+            html.push(`
               <tr class="data-row">
-                <td>${k.label}</td>
-                <td>${formatVal(meta, k.type)}</td>
-                <td class="col-real">${formatVal(real, k.type)}</td>
-                <td><span class="badge ${badgeClass(pctReal)}">${formatPct(pctReal)}</span></td>
-                <td><span class="badge ${badgeClass(pctProj)}">${formatPct(pctProj)}</span></td>
-                <td>${formatVal(mYest, k.type)}</td>
-                <td class="${yClass}">${formatVal(rYest, k.type)}</td>
-                <td class="col-today">${formatVal(mYest, k.type)}</td>
+                <td>${row.label}</td>
+                <td>${fmt(row.meta)}</td>
+                <td><strong>${fmt(row.real)}</strong></td>
+                <td><span class="badge ${getBadgeClass(pctReal)}">${formatPct(pctReal)}</span></td>
+                <td><span class="badge ${getBadgeClass(pctProj)}">${formatPct(pctProj)}</span></td>
+                <td>${fmt(metaOntem)}</td>
+                <td>${yestHtml}</td>
+                <td class="col-today">${fmt(metaHoje)}</td>
               </tr>
             `);
           });
         });
 
-        els.tableBody.innerHTML = rows.join('');
+        els.summaryTableBody.innerHTML = html.join('');
+      }
+
+      function renderSellersTable() {
+        const s = getCurrentStore();
+        let list = s.isMR
+          ? [...state.data.sellers]
+          : state.data.sellers.filter(x => x.storeId === s.id);
+
+        // Score de receita acumulada (apRs + acess + comissao)
+        list = list.map(v => ({
+          ...v,
+          score: (v.apRs || 0) + (v.acess || 0) + (v.comissao || 0)
+        }));
+
+        // Ordena do maior para o menor para classificar Curva A / B / C
+        list.sort((a, b) => b.score - a.score);
+        const totalScore = list.reduce((acc, v) => acc + v.score, 0) || 1;
+        let cum = 0;
+
+        list = list.map(v => {
+          cum += v.score;
+          const share = cum / totalScore;
+          let curva = 'A';
+          if (share > 0.80 || v.score === 0) curva = 'C';
+          else if (share > 0.50) curva = 'B';
+          return { ...v, curva };
+        });
+
+        if (state.sellerFilter === 'C') {
+          list = list.filter(v => v.curva === 'C');
+        }
+
+        const refDate = state.data.lastVrDate;
+        els.sellersInfoText.textContent = s.isMR
+          ? `MR10 · ${list.length} vendedor(es) exibido(s) | Ref.: ${formatDateBR(refDate)}`
+          : `${s.name} · ${list.length} vendedor(es) exibido(s) | Ref.: ${formatDateBR(refDate)}`;
+
+        if (list.length === 0) {
+          els.sellersTableBody.innerHTML = `
+            <tr class="data-row">
+              <td colspan="7" style="text-align:center; padding:18px; color:#64748b;">
+                Nenhum vendedor encontrado para este filtro.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        els.sellersTableBody.innerHTML = list.map(v => {
+          const daysNoSale = v.lastDate ? daysBetween(v.lastDate, refDate) : null;
+          const lastTxt = v.lastDate
+            ? `${formatShortDateBR(v.lastDate)} (${daysNoSale === 0 ? 'hoje' : `${daysNoSale}d`})`
+            : '—';
+
+          const badgeCls = v.curva === 'A' ? 'badge-green' : v.curva === 'B' ? 'badge-amber' : 'badge-red';
+          const storeObj = REGULAR_STORES.find(st => st.id === v.storeId);
+          const nameLabel = s.isMR && storeObj
+            ? `${v.name} <span style="font-weight:500;color:#64748b;font-size:0.68rem;">(${storeObj.shortName})</span>`
+            : v.name;
+
+          return `
+            <tr class="data-row">
+              <td>${nameLabel}</td>
+              <td>${formatBRL(v.apRs)}</td>
+              <td>${formatBRL(v.acess)}</td>
+              <td>${v.gross || 0} / ${v.up || 0}</td>
+              <td>${v.virtua || 0} / ${v.tv || 0} / ${v.multi || 0}</td>
+              <td>${lastTxt}</td>
+              <td><span class="badge ${badgeCls}">Curva ${v.curva}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderViewToggle() {
+        document.querySelectorAll('.seg-btn[data-view]').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-view') === state.view);
+        });
+        els.summaryView.classList.toggle('hidden', state.view !== 'summary');
+        els.sellersView.classList.toggle('hidden', state.view !== 'sellers');
       }
 
       function renderAll() {
         renderSelectors();
-        renderCaptureCard(getCurrentEntity());
+        renderHeaderAndBadges();
+        renderSummaryTable();
+        renderSellersTable();
+        renderViewToggle();
       }
 
-      // =================================================================
-      // COPIAR RESUMO EM TEXTO (WHATSAPP)
-      // =================================================================
-      function buildSummaryText(ent) {
-        const dateStr = els.captureDate.textContent;
-        const title = ent.isMR
-          ? `*MR10 · Consolidado Regional (${dateStr})*`
-          : `*MR10 · ${ent.name} — ${ent.manager} (${dateStr})*`;
+      // ===================================================================
+      // COPIAR RESUMO PARA WHATSAPP
+      // ===================================================================
+      function buildWhatsappText() {
+        const s = getCurrentStore();
+        const r = getAggregatedReal(s.id);
+        const m = s.meta;
+        const du = Math.min(TOTAL_DU, Math.max(1, parseInt(state.data.duPassed, 10) || 1));
+        const duRem = Math.max(1, TOTAL_DU - du);
+        const fatReal = (r.apRs || 0) + (r.acess || 0) + (r.comissao || 0);
 
-        const lines = [title, `Ritmo: ${DIAS_UTEIS_TRANSC}/${DIAS_UTEIS_TOTAL} DU`, ''];
+        const items = [
+          { lbl: 'Faturamento', val: fatReal, meta: m.fat, brl: true },
+          { lbl: 'Aparelhos R$', val: r.apRs, meta: m.apRs, brl: true },
+          { lbl: 'Aparelhos Qtd', val: r.apQtd, meta: m.apQtd, brl: false },
+          { lbl: 'Acessórios', val: r.acess, meta: m.acess, brl: true },
+          { lbl: 'Gross', val: r.gross, meta: m.gross, brl: false },
+          { lbl: 'Conta', val: r.conta, meta: m.conta, brl: false },
+          { lbl: 'Controle', val: r.ctrl, meta: m.ctrl, brl: false },
+          { lbl: 'UpGrade', val: r.up, meta: m.up, brl: false },
+          { lbl: 'Vírtua', val: r.virtua, meta: m.virtua, brl: false },
+          { lbl: 'TV', val: r.tv, meta: m.tv, brl: false },
+          { lbl: 'Multi', val: r.multi, meta: m.multi, brl: false }
+        ];
 
-        KPI_GROUPS.forEach(group => {
-          lines.push(`*${group.label.toUpperCase()}*`);
-          group.kpis.forEach(k => {
-            const meta = ent.meta[k.key];
-            const real = ent.real[k.key];
-            const pctReal = (real / meta) * 100;
-            const pctProj = pctReal * FATOR_PROJ;
-            const mYest = ent.metaDay[k.key];
-            const rYest = ent.yestReal[k.key];
-            const icon = pctProj >= 90 ? '🟢' : pctProj >= 70 ? '🟡' : '🔴';
+        const lines = [
+          `*MR10 · ${s.isMR ? 'CONSOLIDADO' : `${s.name.toUpperCase()} (${s.manager})`}*`,
+          `Base: ${formatDateBR(state.data.lastVrDate)} | Dia útil ${du}/${TOTAL_DU}`,
+          ''
+        ];
 
-            lines.push(
-              `${icon} ${k.label}: ${formatVal(real, k.type)}/${formatVal(meta, k.type)} ` +
-              `(${formatPct(pctReal)} | Proj. ${formatPct(pctProj)}) ` +
-              `| Ontem: ${formatVal(rYest, k.type)}/${formatVal(mYest, k.type)} | Hoje: ${formatVal(mYest, k.type)}`
-            );
-          });
-          lines.push('');
+        items.forEach(it => {
+          const pctR = it.meta > 0 ? (it.val / it.meta) * 100 : 0;
+          const pctP = it.meta > 0 ? ((it.val / du * TOTAL_DU) / it.meta) * 100 : 0;
+          const metaHoje = Math.max(0, (it.meta - it.val) / duRem);
+          const icon = pctP >= 90 ? '🟢' : pctP >= 70 ? '🟡' : '🔴';
+          const fmt = v => it.brl ? formatBRL(v) : formatInt(v);
+          lines.push(`${icon} *${it.lbl}*: ${fmt(it.val)} / ${fmt(it.meta)} (${formatPct(pctR)} | Proj. ${formatPct(pctP)}) · Hoje: ${fmt(metaHoje)}`);
         });
 
-        return lines.join('\n').trim();
+        return lines.join('\n');
       }
 
-      function copyToClipboard(text) {
+      function copyText(text) {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -822,34 +1534,113 @@
         document.body.appendChild(ta);
         ta.select();
         let ok = false;
-        try {
-          ok = document.execCommand('copy');
-        } catch (err) {
-          ok = false;
-        }
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
         document.body.removeChild(ta);
         return ok;
       }
 
-      // =================================================================
+      // ===================================================================
       // EVENTOS
-      // =================================================================
+      // ===================================================================
       els.storeSelect.addEventListener('change', e => {
-        selectedId = e.target.value;
+        state.selectedStoreId = e.target.value;
         renderAll();
       });
 
-      els.copySummaryBtn.addEventListener('click', () => {
-        const ent = getCurrentEntity();
-        const ok = copyToClipboard(buildSummaryText(ent));
+      document.querySelectorAll('.seg-btn[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.getAttribute('data-view');
+          renderViewToggle();
+        });
+      });
+
+      document.querySelectorAll('.seg-btn[data-sfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.seg-btn[data-sfilter]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.sellerFilter = btn.getAttribute('data-sfilter');
+          renderSellersTable();
+        });
+      });
+
+      els.duInput.addEventListener('change', () => {
+        const val = Math.min(TOTAL_DU, Math.max(1, parseInt(els.duInput.value, 10) || 1));
+        state.data.duPassed = val;
+        saveToStorage();
+        renderHeaderAndBadges();
+        renderSummaryTable();
+      });
+
+      els.vpInput.addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          state.vpRows = await readSpreadsheet(file);
+          processLoadedFiles();
+          showToast(`vp.xlsx carregado (${state.data.vpRowsCount} linhas MR10).`);
+        } catch (err) {
+          console.error(err);
+          showToast('Erro ao ler vp.xlsx. Verifique o arquivo.');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      els.vrInput.addEventListener('change', async e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          state.vrRows = await readSpreadsheet(file);
+          processLoadedFiles();
+          showToast(`vr.xlsx carregado (${state.data.vrRowsCount} linhas MR10).`);
+        } catch (err) {
+          console.error(err);
+          showToast('Erro ao ler vr.xlsx. Verifique o arquivo.');
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      els.saveSnapshotBtn.addEventListener('click', () => {
+        const snap = { dateStr: new Date().toISOString().slice(0, 10), byStore: {} };
+        REGULAR_STORES.forEach(s => {
+          const d = state.data.byStore[s.id] || {};
+          snap.byStore[s.id] = { apRs: d.apRs || 0, apQtd: d.apQtd || 0, acess: d.acess || 0 };
+        });
+        state.snapshotVp = snap;
+        try {
+          localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
+        } catch (err) {
+          console.warn(err);
+        }
+        renderSummaryTable();
+        showToast('Retrato de hoje salvo no navegador!');
+      });
+
+      els.resetDataBtn.addEventListener('click', () => {
+        state.vpRows = null;
+        state.vrRows = null;
+        state.snapshotVp = null;
+        state.data = createDemoData();
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem(SNAPSHOT_KEY);
+        } catch (err) {
+          console.warn(err);
+        }
+        renderAll();
+        showToast('Dados resetados para demonstração.');
+      });
+
+      els.copyBtn.addEventListener('click', () => {
+        const ok = copyText(buildWhatsappText());
         if (ok) {
-          const orig = els.copySummaryBtn.textContent;
-          els.copySummaryBtn.textContent = '✓ Copiado!';
-          els.copySummaryBtn.classList.add('copied');
-          showToast(`Resumo de ${ent.name} copiado.`);
+          els.copyBtn.textContent = '✓ Copiado!';
+          els.copyBtn.classList.add('ok');
+          showToast('Resumo copiado para o WhatsApp.');
           setTimeout(() => {
-            els.copySummaryBtn.textContent = orig;
-            els.copySummaryBtn.classList.remove('copied');
+            els.copyBtn.textContent = 'Copiar Resumo';
+            els.copyBtn.classList.remove('ok');
           }, 1800);
         } else {
           showToast('Não foi possível copiar automaticamente.');
@@ -858,13 +1649,14 @@
 
       els.printModeBtn.addEventListener('click', () => {
         document.body.classList.add('print-mode');
-        showToast('Modo Print ativado — use Win + Shift + S para recortar.');
       });
 
       els.exitPrintBtn.addEventListener('click', () => {
         document.body.classList.remove('print-mode');
       });
 
+      // Inicialização
+      loadFromStorage();
       renderAll();
     })();
   </script>
