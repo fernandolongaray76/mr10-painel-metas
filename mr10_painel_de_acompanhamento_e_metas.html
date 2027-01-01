@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MR10 — Painel de Acompanhamento e Metas</title>
+  <style>
+    /* =====================================================================
+       VARIÁVEIS E BASE (MODO COMPACTO PARA RECORTE / WHATSAPP)
+       ===================================================================== */
+    :root {
+      --navy: #0f172a;
+      --blue: #1e40af;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --slate: #475569;
+      --muted: #64748b;
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --zebra: #f8fafc;
+
+      /* Cores Semânticas */
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      line-height: 1.3;
+      min-height: 100vh;
+      padding: 12px 12px 28px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       BARRA DE CONTROLES (FORA DA ÁREA DE PRINT)
+       ===================================================================== */
+    .controls-wrap {
+      max-width: 780px;
+      margin: 0 auto 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .controls-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 200px;
+    }
+
+    .brand-mini {
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+    }
+
+    .store-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      outline: none;
+      flex: 1 1 auto;
+      max-width: 260px;
+    }
+
+    .store-select:focus {
+      border-color: var(--blue);
+      background: #fff;
+    }
+
+    .controls-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #1e3a8a;
+    }
+
+    .btn-primary.copied {
+      background: var(--green);
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--navy);
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    /* Chips rápidos */
+    .store-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 7px;
+      border-top: 1px solid #edf2f7;
+    }
+
+    .store-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--slate);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .store-chip:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .store-chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .store-chip.mr-chip.active {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+
+    /* Botão flutuante para sair do Modo Print */
+    .exit-print-btn {
+      display: none;
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      z-index: 1000;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+
+    body.print-mode .controls-wrap {
+      display: none;
+    }
+
+    body.print-mode .exit-print-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    body.print-mode {
+      background: #ffffff;
+      padding: 10px;
+    }
+
+    /* =====================================================================
+       ÁREA DE RECORTE (CARD COMPACTO PARA WHATSAPP)
+       ===================================================================== */
+    .capture-card {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+
+    /* Mini cabeçalho em linha única */
+    .capture-header {
+      padding: 9px 14px;
+      background: var(--navy);
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .capture-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .capture-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .capture-date {
+      color: #f8fafc;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .legend-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.67rem;
+      color: #e2e8f0;
+    }
+
+    .legend-inline span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Tabela Ultra-Compacta */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      min-width: 600px;
+    }
+
+    thead th {
+      background: #f1f5f9;
+      color: var(--slate);
+      font-size: 0.67rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 6px 8px;
+      border-bottom: 1.5px solid #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    thead th:first-child {
+      text-align: left;
+      padding-left: 14px;
+      width: 24%;
+    }
+
+    thead th:last-child {
+      padding-right: 14px;
+    }
+
+    thead th.th-today {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-left: 1px solid var(--blue-border);
+    }
+
+    /* Mini-cabeçalhos de seção */
+    tbody tr.section-row td {
+      background: #e9eff7;
+      color: var(--navy);
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      padding: 3.5px 14px;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: left;
+    }
+
+    tbody tr.data-row td {
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      border-bottom: 1px solid #edf2f7;
+      text-align: right;
+      white-space: nowrap;
+      color: var(--navy);
+    }
+
+    tbody tr.data-row:nth-of-type(even) td {
+      background: var(--zebra);
+    }
+
+    tbody tr.data-row td:first-child {
+      text-align: left;
+      padding-left: 14px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    tbody tr.data-row td.col-real {
+      font-weight: 700;
+    }
+
+    /* Coluna Meta Hoje destacada */
+    tbody tr.data-row td.col-today {
+      background: var(--blue-soft) !important;
+      color: var(--blue);
+      font-weight: 800;
+      border-left: 1px solid var(--blue-border);
+      padding-right: 14px;
+    }
+
+    /* Badges compactos */
+    .badge {
+      display: inline-block;
+      min-width: 48px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.71rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .b-green { background: var(--green-soft); color: var(--green); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+    .b-red   { background: var(--red-soft);   color: var(--red); }
+
+    /* Destaque leve Real. Ontem */
+    .y-hit  { color: var(--green); font-weight: 700; }
+    .y-miss { color: var(--red);   font-weight: 700; }
+
+    /* Rodapé mínimo dentro do card */
+    .capture-footer {
+      padding: 5px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      color: var(--muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .store-chips {
+        display: none;
+      }
+      .store-select {
+        max-width: none;
+        width: 100%;
+      }
+      .legend-inline {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Botão flutuante para sair do Modo Print -->
+  <button type="button" class="exit-print-btn" id="exitPrintBtn">✕ Sair do Modo Print</button>
+
+  <!-- ===================================================================
+       BARRA DE CONTROLES (FORA DA MOLDURA DE PRINT)
+       =================================================================== -->
+  <section class="controls-wrap" aria-label="Controles do painel">
+    <div class="controls-top">
+      <div class="controls-left">
+        <span class="brand-mini">MR10</span>
+        <select class="store-select" id="storeSelect" aria-label="Selecionar loja ou MR10"></select>
+      </div>
+
+      <div class="controls-actions">
+        <button type="button" class="btn btn-ghost" id="printModeBtn" title="Esconder controles para recortar a tela">
+          ✂ Modo Print
+        </button>
+        <button type="button" class="btn btn-primary" id="copySummaryBtn">
+          Copiar Resumo (Texto)
+        </button>
+      </div>
+    </div>
+
+    <div class="store-chips" id="storeChips"></div>
+  </section>
+
+  <!-- ===================================================================
+       ÁREA DE RECORTE (CARD COMPACTO — IDEAL PARA PRINT / WHATSAPP)
+       =================================================================== -->
+  <main class="capture-card" id="captureCard">
+    <header class="capture-header">
+      <div class="capture-title" id="captureTitle">MR10 · Consolidado Regional</div>
+      <div class="capture-meta">
+        <div class="legend-inline">
+          <span><i class="dot" style="background:#22c55e;"></i> ≥90%</span>
+          <span><i class="dot" style="background:#f59e0b;"></i> 70–89%</span>
+          <span><i class="dot" style="background:#ef4444;"></i> &lt;70%</span>
+        </div>
+        <span class="capture-date" id="captureDate">01/01/2027</span>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>KPI</th>
+            <th>Meta</th>
+            <th>Real.</th>
+            <th>% Real.</th>
+            <th>% Proj.</th>
+            <th>Meta Ontem</th>
+            <th>Real. Ontem</th>
+            <th class="th-today">Meta Hoje</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <footer class="capture-footer">
+      <span>Base demonstrativa · Ritmo 10/20 DU (50%)</span>
+      <span>MR10 · Janeiro/2027</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =================================================================
+      // GRUPOS E KPIs EXATOS
+      // =================================================================
+      const KPI_GROUPS = [
+        {
+          label: 'Receita',
+          kpis: [
+            { key: 'fat',   label: 'Faturamento (R$)', type: 'currency' },
+            { key: 'apRs',  label: 'Aparelho (R$)',    type: 'currency' },
+            { key: 'acess', label: 'Acessório (R$)',   type: 'currency' }
+          ]
+        },
+        {
+          label: 'Volume Móvel',
+          kpis: [
+            { key: 'gross', label: 'Gross Total', type: 'int' },
+            { key: 'conta', label: 'Conta',       type: 'int' },
+            { key: 'ctrl',  label: 'Ctrl',        type: 'int' },
+            { key: 'up',    label: 'Up Plano',    type: 'int' }
+          ]
+        },
+        {
+          label: 'Residencial & Multi',
+          kpis: [
+            { key: 'virtua', label: 'Vírtua', type: 'int' },
+            { key: 'tv',     label: 'TV',     type: 'int' },
+            { key: 'multi',  label: 'Multi',  type: 'int' }
+          ]
+        },
+        {
+          label: 'Anexação',
+          kpis: [
+            { key: 'apQtd', label: 'Aparelho (Qtd)', type: 'int' },
+            { key: 'seg',   label: 'Seguros',        type: 'int' }
+          ]
+        }
+      ];
+
+      const ALL_KPIS = KPI_GROUPS.flatMap(g => g.kpis);
+      const DIAS_UTEIS_TOTAL = 20;
+      const DIAS_UTEIS_TRANSC = 10;
+      const FATOR_PROJ = DIAS_UTEIS_TOTAL / DIAS_UTEIS_TRANSC; // 2.0
+
+      // =================================================================
+      // DADOS DEMONSTRATIVOS CONSISTENTES (SOMA DAS 7 LOJAS = MR10)
+      // =================================================================
+      const STORES = [
+        {
+          id: 'moinhos',
+          name: 'Moinhos',
+          manager: 'Cleonice',
+          meta:     { fat: 60000, apRs: 160000, acess: 24000, gross: 130, conta: 52, ctrl: 108, up: 105, virtua: 34, tv: 20, multi: 76, apQtd: 44, seg: 22 },
+          real:     { fat: 33600, apRs: 86400,  acess: 12960, gross: 71,  conta: 28, ctrl: 57,  up: 54,  virtua: 19, tv: 11, multi: 42, apQtd: 24, seg: 12 },
+          metaDay:  { fat: 3000,  apRs: 8000,   acess: 1200,  gross: 7,   conta: 3,  ctrl: 6,   up: 6,   virtua: 2,  tv: 1,  multi: 4,  apQtd: 3,  seg: 2 },
+          yestReal: { fat: 3450,  apRs: 9200,   acess: 1420,  gross: 8,   conta: 3,  ctrl: 7,   up: 5,   virtua: 2,  tv: 2,  multi: 5,  apQtd: 3,  seg: 2 }
+        },
+        {
+          id: 'sap-matriz',
+          name: 'Sap. Matriz',
+          manager: 'Cássia',
+          meta:     { fat: 58000, apRs: 80000,  acess: 15000, gross: 160, conta: 48, ctrl: 76,  up: 125, virtua: 32, tv: 16, multi: 82, apQtd: 50, seg: 25 },
+          real:     { fat: 29870, apRs: 42400,  acess: 7350,  gross: 82,  conta: 25, ctrl: 39,  up: 60,  virtua: 14, tv: 7,  multi: 40, apQtd: 26, seg: 13 },
+          metaDay:  { fat: 2900,  apRs: 4000,   acess: 750,   gross: 8,   conta: 3,  ctrl: 4,   up: 7,   virtua: 2,  tv: 1,  multi: 5,  apQtd: 3,  seg: 2 },
+          yestReal: { fat: 3120,  apRs: 4600,   acess: 680,   gross: 9,   conta: 3,  ctrl: 4,   up: 6,   virtua: 1,  tv: 1,  multi: 4,  apQtd: 3,  seg: 2 }
+        },
+        {
+          id: 'sap-calcadao',
+          name: 'Sap. Calçadão',
+          manager: 'Bárbara',
+          meta:     { fat: 48000, apRs: 55000,  acess: 9000,  gross: 130, conta: 39, ctrl: 62,  up: 96,  virtua: 22, tv: 10, multi: 62, apQtd: 34, seg: 17 },
+          real:     { fat: 22560, apRs: 26400,  acess: 4590,  gross: 59,  conta: 18, ctrl: 29,  up: 44,  virtua: 10, tv: 4,  multi: 29, apQtd: 16, seg: 8 },
+          metaDay:  { fat: 2400,  apRs: 2750,   acess: 450,   gross: 7,   conta: 2,  ctrl: 4,   up: 5,   virtua: 2,  tv: 1,  multi: 4,  apQtd: 2,  seg: 1 },
+          yestReal: { fat: 2180,  apRs: 2400,   acess: 510,   gross: 6,   conta: 2,  ctrl: 3,   up: 4,   virtua: 1,  tv: 0,  multi: 3,  apQtd: 2,  seg: 1 }
+        },
+        {
+          id: 'esteio',
+          name: 'Esteio',
+          manager: 'Ester',
+          meta:     { fat: 40000, apRs: 55000,  acess: 9000,  gross: 120, conta: 36, ctrl: 57,  up: 91,  virtua: 22, tv: 12, multi: 60, apQtd: 34, seg: 17 },
+          real:     { fat: 18800, apRs: 24200,  acess: 3960,  gross: 55,  conta: 17, ctrl: 26,  up: 42,  virtua: 8,  tv: 5,  multi: 26, apQtd: 15, seg: 7 },
+          metaDay:  { fat: 2000,  apRs: 2750,   acess: 450,   gross: 6,   conta: 2,  ctrl: 3,   up: 5,   virtua: 2,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 },
+          yestReal: { fat: 1750,  apRs: 2100,   acess: 380,   gross: 5,   conta: 2,  ctrl: 2,   up: 4,   virtua: 1,  tv: 0,  multi: 2,  apQtd: 1,  seg: 1 }
+        },
+        {
+          id: 'taquara',
+          name: 'Taquara',
+          manager: 'Eduarda',
+          meta:     { fat: 38000, apRs: 45000,  acess: 8000,  gross: 100, conta: 30, ctrl: 48,  up: 81,  virtua: 22, tv: 12, multi: 54, apQtd: 34, seg: 17 },
+          real:     { fat: 19950, apRs: 23850,  acess: 4240,  gross: 52,  conta: 16, ctrl: 25,  up: 41,  virtua: 12, tv: 6,  multi: 28, apQtd: 18, seg: 9 },
+          metaDay:  { fat: 1900,  apRs: 2250,   acess: 400,   gross: 5,   conta: 2,  ctrl: 3,   up: 5,   virtua: 2,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 },
+          yestReal: { fat: 2150,  apRs: 2600,   acess: 470,   gross: 6,   conta: 2,  ctrl: 3,   up: 5,   virtua: 2,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 }
+        },
+        {
+          id: 'parobe',
+          name: 'Parobé',
+          manager: 'Nagai',
+          meta:     { fat: 36000, apRs: 45000,  acess: 8000,  gross: 100, conta: 30, ctrl: 47,  up: 81,  virtua: 22, tv: 12, multi: 54, apQtd: 34, seg: 17 },
+          real:     { fat: 15840, apRs: 18900,  acess: 3200,  gross: 42,  conta: 12, ctrl: 20,  up: 33,  virtua: 8,  tv: 4,  multi: 21, apQtd: 13, seg: 6 },
+          metaDay:  { fat: 1800,  apRs: 2250,   acess: 400,   gross: 5,   conta: 2,  ctrl: 3,   up: 5,   virtua: 2,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 },
+          yestReal: { fat: 1480,  apRs: 1750,   acess: 290,   gross: 4,   conta: 1,  ctrl: 2,   up: 3,   virtua: 0,  tv: 0,  multi: 2,  apQtd: 1,  seg: 0 }
+        },
+        {
+          id: 'igrejinha',
+          name: 'Igrejinha',
+          manager: 'Carolina',
+          meta:     { fat: 24000, apRs: 30000,  acess: 6000,  gross: 75,  conta: 23, ctrl: 35,  up: 60,  virtua: 18, tv: 8,  multi: 41, apQtd: 24, seg: 12 },
+          real:     { fat: 13200, apRs: 16200,  acess: 3180,  gross: 40,  conta: 12, ctrl: 19,  up: 31,  virtua: 10, tv: 4,  multi: 22, apQtd: 13, seg: 7 },
+          metaDay:  { fat: 1200,  apRs: 1500,   acess: 300,   gross: 4,   conta: 2,  ctrl: 2,   up: 3,   virtua: 1,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 },
+          yestReal: { fat: 1340,  apRs: 1800,   acess: 350,   gross: 5,   conta: 2,  ctrl: 2,   up: 4,   virtua: 1,  tv: 1,  multi: 3,  apQtd: 2,  seg: 1 }
+        }
+      ];
+
+      function buildConsolidated() {
+        const total = {
+          id: 'mr10',
+          name: 'MR10 (Total)',
+          manager: 'Consolidado Regional',
+          isMR: true,
+          meta: {},
+          real: {},
+          metaDay: {},
+          yestReal: {}
+        };
+        ALL_KPIS.forEach(k => {
+          total.meta[k.key] = STORES.reduce((s, x) => s + x.meta[k.key], 0);
+          total.real[k.key] = STORES.reduce((s, x) => s + x.real[k.key], 0);
+          total.metaDay[k.key] = STORES.reduce((s, x) => s + x.metaDay[k.key], 0);
+          total.yestReal[k.key] = STORES.reduce((s, x) => s + x.yestReal[k.key], 0);
+        });
+        return total;
+      }
+
+      const ALL_ENTITIES = [buildConsolidated(), ...STORES];
+      let selectedId = 'mr10';
+
+      // =================================================================
+      // FORMATADORES E HELPERS
+      // =================================================================
+      function formatVal(val, type) {
+        if (type === 'currency') return 'R$ ' + Math.round(val).toLocaleString('pt-BR');
+        return Math.round(val).toLocaleString('pt-BR');
+      }
+
+      function formatPct(pct) {
+        return pct.toFixed(1).replace('.', ',') + '%';
+      }
+
+      function badgeClass(pct) {
+        if (pct >= 90) return 'b-green';
+        if (pct >= 70) return 'b-amber';
+        return 'b-red';
+      }
+
+      function getCurrentEntity() {
+        return ALL_ENTITIES.find(e => e.id === selectedId) || ALL_ENTITIES[0];
+      }
+
+      // =================================================================
+      // RENDERIZAÇÃO
+      // =================================================================
+      const els = {
+        storeSelect: document.getElementById('storeSelect'),
+        storeChips: document.getElementById('storeChips'),
+        captureTitle: document.getElementById('captureTitle'),
+        captureDate: document.getElementById('captureDate'),
+        tableBody: document.getElementById('tableBody'),
+        copySummaryBtn: document.getElementById('copySummaryBtn'),
+        printModeBtn: document.getElementById('printModeBtn'),
+        exitPrintBtn: document.getElementById('exitPrintBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove('show'), 2200);
+      }
+
+      function renderSelectors() {
+        els.storeSelect.innerHTML = '';
+        els.storeChips.innerHTML = '';
+
+        ALL_ENTITIES.forEach(ent => {
+          const opt = document.createElement('option');
+          opt.value = ent.id;
+          opt.textContent = ent.isMR ? 'MR10 (Total)' : `${ent.name} — ${ent.manager}`;
+          if (ent.id === selectedId) opt.selected = true;
+          els.storeSelect.appendChild(opt);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'store-chip' + (ent.isMR ? ' mr-chip' : '') + (ent.id === selectedId ? ' active' : '');
+          btn.textContent = ent.isMR ? 'MR10 (Total)' : ent.name;
+          btn.addEventListener('click', () => {
+            selectedId = ent.id;
+            renderAll();
+          });
+          els.storeChips.appendChild(btn);
+        });
+      }
+
+      function renderCaptureCard(ent) {
+        els.captureTitle.textContent = ent.isMR
+          ? 'MR10 · Consolidado Regional'
+          : `MR10 · ${ent.name} — ${ent.manager}`;
+
+        els.captureDate.textContent = new Date().toLocaleDateString('pt-BR', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+
+        const rows = [];
+        KPI_GROUPS.forEach(group => {
+          rows.push(`<tr class="section-row"><td colspan="8">${group.label}</td></tr>`);
+
+          group.kpis.forEach(k => {
+            const meta = ent.meta[k.key];
+            const real = ent.real[k.key];
+            const pctReal = (real / meta) * 100;
+            const pctProj = pctReal * FATOR_PROJ;
+            const mYest = ent.metaDay[k.key];
+            const rYest = ent.yestReal[k.key];
+            const yClass = rYest >= mYest ? 'y-hit' : 'y-miss';
+
+            rows.push(`
+              <tr class="data-row">
+                <td>${k.label}</td>
+                <td>${formatVal(meta, k.type)}</td>
+                <td class="col-real">${formatVal(real, k.type)}</td>
+                <td><span class="badge ${badgeClass(pctReal)}">${formatPct(pctReal)}</span></td>
+                <td><span class="badge ${badgeClass(pctProj)}">${formatPct(pctProj)}</span></td>
+                <td>${formatVal(mYest, k.type)}</td>
+                <td class="${yClass}">${formatVal(rYest, k.type)}</td>
+                <td class="col-today">${formatVal(mYest, k.type)}</td>
+              </tr>
+            `);
+          });
+        });
+
+        els.tableBody.innerHTML = rows.join('');
+      }
+
+      function renderAll() {
+        renderSelectors();
+        renderCaptureCard(getCurrentEntity());
+      }
+
+      // =================================================================
+      // COPIAR RESUMO EM TEXTO (WHATSAPP)
+      // =================================================================
+      function buildSummaryText(ent) {
+        const dateStr = els.captureDate.textContent;
+        const title = ent.isMR
+          ? `*MR10 · Consolidado Regional (${dateStr})*`
+          : `*MR10 · ${ent.name} — ${ent.manager} (${dateStr})*`;
+
+        const lines = [title, `Ritmo: ${DIAS_UTEIS_TRANSC}/${DIAS_UTEIS_TOTAL} DU`, ''];
+
+        KPI_GROUPS.forEach(group => {
+          lines.push(`*${group.label.toUpperCase()}*`);
+          group.kpis.forEach(k => {
+            const meta = ent.meta[k.key];
+            const real = ent.real[k.key];
+            const pctReal = (real / meta) * 100;
+            const pctProj = pctReal * FATOR_PROJ;
+            const mYest = ent.metaDay[k.key];
+            const rYest = ent.yestReal[k.key];
+            const icon = pctProj >= 90 ? '🟢' : pctProj >= 70 ? '🟡' : '🔴';
+
+            lines.push(
+              `${icon} ${k.label}: ${formatVal(real, k.type)}/${formatVal(meta, k.type)} ` +
+              `(${formatPct(pctReal)} | Proj. ${formatPct(pctProj)}) ` +
+              `| Ontem: ${formatVal(rYest, k.type)}/${formatVal(mYest, k.type)} | Hoje: ${formatVal(mYest, k.type)}`
+            );
+          });
+          lines.push('');
+        });
+
+        return lines.join('\n').trim();
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (err) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      // =================================================================
+      // EVENTOS
+      // =================================================================
+      els.storeSelect.addEventListener('change', e => {
+        selectedId = e.target.value;
+        renderAll();
+      });
+
+      els.copySummaryBtn.addEventListener('click', () => {
+        const ent = getCurrentEntity();
+        const ok = copyToClipboard(buildSummaryText(ent));
+        if (ok) {
+          const orig = els.copySummaryBtn.textContent;
+          els.copySummaryBtn.textContent = '✓ Copiado!';
+          els.copySummaryBtn.classList.add('copied');
+          showToast(`Resumo de ${ent.name} copiado.`);
+          setTimeout(() => {
+            els.copySummaryBtn.textContent = orig;
+            els.copySummaryBtn.classList.remove('copied');
+          }, 1800);
+        } else {
+          showToast('Não foi possível copiar automaticamente.');
+        }
+      });
+
+      els.printModeBtn.addEventListener('click', () => {
+        document.body.classList.add('print-mode');
+        showToast('Modo Print ativado — use Win + Shift + S para recortar.');
+      });
+
+      els.exitPrintBtn.addEventListener('click', () => {
+        document.body.classList.remove('print-mode');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
